@@ -1,0 +1,4 @@
+# Usado apenas se você publicar a função pela linha de comando (Supabase CLI).
+# A função é protegida pelo cabeçalho x-cron-secret, por isso não exige JWT.
+[functions.enviar-lembretes]
+verify_jwt = false

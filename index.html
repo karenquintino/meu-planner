@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Meu Planner</title>
+  <meta name="description" content="Planner digital para organizar tarefas, compromissos, prazos e pendências de trabalho.">
+  <meta name="theme-color" content="#F7E8F0">
+  <meta name="color-scheme" content="light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Planner">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="env.js"></script>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <div class="app">
+    <nav class="nav-lateral" id="navLateral" aria-label="Menu principal"></nav>
+    <main id="conteudo" class="conteudo" tabindex="-1">
+      <div class="carregando">Carregando seu planner…</div>
+    </main>
+  </div>
+  <button class="fab" id="fab" aria-label="Adicionar tarefa" title="Adicionar tarefa"></button>
+  <nav class="nav-inferior" id="navInferior" aria-label="Menu"></nav>
+  <div class="avisos" id="avisos" aria-live="polite"></div>
+  <noscript><p style="padding:2rem">Ative o JavaScript para usar o Meu Planner.</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
