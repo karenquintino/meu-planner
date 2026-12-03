@@ -1,0 +1,61 @@
+name: Publicar no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Gerar env.js com as variáveis do repositório
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
+        run: |
+          node -e '
+            const v = k => (process.env[k] || "").trim();
+            const key = v("SUPABASE_ANON_KEY");
+            const payload = key.split(".")[1];
+            if (key.startsWith("sb_secret_") || (payload && Buffer.from(payload, "base64url").toString().includes("service_role"))) {
+              console.error("ERRO: SUPABASE_ANON_KEY contém a chave SECRETA (service_role). Use a chave anon/publishable.");
+              process.exit(1);
+            }
+            const env = { SUPABASE_URL: v("SUPABASE_URL"), SUPABASE_ANON_KEY: key, VAPID_PUBLIC_KEY: v("VAPID_PUBLIC_KEY") };
+            require("fs").writeFileSync("env.js", "window.PLANNER_ENV = " + JSON.stringify(env, null, 2) + ";\n");
+            console.log("Supabase configurado:", !!env.SUPABASE_URL, "| Push configurado:", !!env.VAPID_PUBLIC_KEY);
+          '
+
+      - name: Atualizar a versão do cache
+        run: sed -i "s/const VERSAO = '.*';/const VERSAO = 'meu-planner-${GITHUB_SHA::8}';/" sw.js
+
+      - name: Preparar a pasta do site
+        run: |
+          mkdir -p _site
+          cp -r index.html env.js sw.js manifest.webmanifest css js icons _site/
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Publicar
+        id: deploy
+        uses: actions/deploy-pages@v4
